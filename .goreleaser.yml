@@ -1,0 +1,33 @@
+version: 2
+
+project_name: fw-fanctrl
+
+builds:
+  - env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+
+archives:
+  - format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - LICENSE
+      - NOTICE
+      - README.md
+      - services/*
+      - internal/resources/config.json
+      - install.sh
+
+checksum:
+  name_template: "checksums.txt"
+
+release:
+  github:
+    owner: ivanvc
+    name: fw-fanctrl
