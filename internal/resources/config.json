@@ -1,0 +1,65 @@
+{
+    "$schema": "./config.schema.json",
+    "defaultStrategy": "quiet",
+    "strategyOnDischarging": "silent",
+    "strategies": {
+        "silent": {
+            "fanSpeedUpdateFrequency": 5,
+            "movingAverageInterval": 40,
+            "speedCurve": [
+                { "temp": 0, "speed": 0 },
+                { "temp": 45, "speed": 0 },
+                { "temp": 65, "speed": 25 },
+                { "temp": 70, "speed": 35 },
+                { "temp": 75, "speed": 50 },
+                { "temp": 85, "speed": 100 }
+            ]
+        },
+        "quiet": {
+            "fanSpeedUpdateFrequency": 5,
+            "movingAverageInterval": 30,
+            "speedCurve": [
+                { "temp": 0, "speed": 15 },
+                { "temp": 50, "speed": 15 },
+                { "temp": 65, "speed": 25 },
+                { "temp": 70, "speed": 35 },
+                { "temp": 75, "speed": 50 },
+                { "temp": 85, "speed": 100 }
+            ]
+        },
+        "balanced": {
+            "fanSpeedUpdateFrequency": 5,
+            "movingAverageInterval": 30,
+            "speedCurve": [
+                { "temp": 0, "speed": 15 },
+                { "temp": 40, "speed": 15 },
+                { "temp": 60, "speed": 30 },
+                { "temp": 70, "speed": 40 },
+                { "temp": 75, "speed": 80 },
+                { "temp": 85, "speed": 100 }
+            ]
+        },
+        "performance": {
+            "fanSpeedUpdateFrequency": 3,
+            "movingAverageInterval": 10,
+            "speedCurve": [
+                { "temp": 0, "speed": 15 },
+                { "temp": 40, "speed": 15 },
+                { "temp": 55, "speed": 30 },
+                { "temp": 65, "speed": 50 },
+                { "temp": 75, "speed": 80 },
+                { "temp": 85, "speed": 100 }
+            ]
+        },
+        "max-cooling": {
+            "fanSpeedUpdateFrequency": 2,
+            "movingAverageInterval": 5,
+            "speedCurve": [
+                { "temp": 0, "speed": 20 },
+                { "temp": 40, "speed": 50 },
+                { "temp": 60, "speed": 80 },
+                { "temp": 70, "speed": 100 }
+            ]
+        }
+    }
+}

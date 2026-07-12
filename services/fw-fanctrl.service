@@ -1,0 +1,12 @@
+[Unit]
+Description=Framework Fan Controller
+After=multi-user.target
+
+[Service]
+Type=simple
+Restart=always
+ExecStart=/usr/local/bin/fw-fanctrl --output-format "JSON" run --silent
+ExecStopPost=/bin/sh -c "framework_tool --autofanctrl"
+
+[Install]
+WantedBy=multi-user.target

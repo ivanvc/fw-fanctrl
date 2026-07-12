@@ -1,0 +1,12 @@
+linters:
+  enable:
+    - testifylint
+    - tparallel
+    - paralleltest
+    - thelper
+    - govet
+    - staticcheck
+    - errcheck
+    - gosec
+    - gocritic
+    - errorlint
