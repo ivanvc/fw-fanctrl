@@ -124,6 +124,31 @@ func TestShellTokenization(t *testing.T) {
 	assert.Contains(t, resp, `set_config|{"key":"value"}`)
 }
 
+// TestLargePayloadNotTruncated verifies that a command argument larger than the
+// old single-Read 4096-byte buffer is received in full rather than truncated.
+// Regression test for handleConnection previously doing one conn.Read(buf) call
+// instead of reading until the client closes its write side.
+func TestLargePayloadNotTruncated(t *testing.T) {
+	t.Parallel()
+
+	handler := func(command string, args []string) output.Result {
+		return &output.StrategyChangeResult{
+			StrategyName: command + ":" + strings.Join(args, ""),
+			IsDefault:    false,
+		}
+	}
+
+	_, socketPath := setupTestServer(t, handler)
+	client := NewClient(socketPath)
+
+	// Well over the old 4096-byte single-Read buffer that used to truncate large commands.
+	bigArg := strings.Repeat("X", 200000)
+	resp, err := client.Send("use '" + bigArg + "'")
+
+	require.NoError(t, err)
+	assert.Contains(t, resp, bigArg, "large argument should survive the full round trip without truncation")
+}
+
 func TestSequentialConnectionsConcurrent(t *testing.T) {
 	t.Parallel()
 

@@ -3,12 +3,17 @@ package socket
 import (
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"path/filepath"
 
 	"github.com/ivanvc/fw-fanctrl/internal/output"
 )
+
+// maxCommandSize bounds how many bytes are read for a single command, so a
+// misbehaving local client can't force unbounded memory growth.
+const maxCommandSize = 4 << 20 // 4 MiB
 
 // CommandHandler is a function type that processes commands received over the socket.
 // It takes a command name and its arguments, and returns a Result.
@@ -87,22 +92,23 @@ func (s *Server) acceptLoop() {
 	}
 }
 
-// handleConnection reads up to 4096 bytes from the connection, parses the data
-// as shell-tokenized args, invokes the handler, writes the response, shuts down
-// the write side, and closes the connection.
+// handleConnection reads the full command from the connection (until the client
+// closes its write side), parses the data as shell-tokenized args, invokes the
+// handler, writes the response, shuts down the write side, and closes the connection.
 func (s *Server) handleConnection(conn net.Conn) {
 	defer conn.Close()
 
-	// Read up to 4096 bytes.
-	buf := make([]byte, 4096)
-	n, err := conn.Read(buf)
-	if err != nil || n == 0 {
+	// Read until EOF (the client signals end-of-request via CloseWrite), bounded
+	// by maxCommandSize. A single Read call could return a short read for large
+	// payloads even though more data is still arriving.
+	raw, err := io.ReadAll(io.LimitReader(conn, maxCommandSize))
+	if err != nil || len(raw) == 0 {
 		s.writeResponse(conn, &output.ErrorResult{Reason: "failed to read command"})
 		return
 	}
 
 	// Parse the received bytes as shell-tokenized args.
-	data := string(buf[:n])
+	data := string(raw)
 	tokens, err := shellTokenize(data)
 	if err != nil || len(tokens) == 0 {
 		s.writeResponse(conn, &output.ErrorResult{Reason: "failed to parse command"})
