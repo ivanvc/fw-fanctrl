@@ -16,6 +16,7 @@ using the subcommands below.`,
 }
 
 func init() {
+	rootCmd.Version = Version
 	rootCmd.PersistentFlags().String("output-format", "NATURAL", "Output format: NATURAL or JSON")
 	rootCmd.PersistentFlags().String("socket-controller", "unix", "Socket controller type")
 	_ = viper.BindPFlag("output-format", rootCmd.PersistentFlags().Lookup("output-format"))
