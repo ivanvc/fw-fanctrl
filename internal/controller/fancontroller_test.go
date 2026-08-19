@@ -73,16 +73,16 @@ func TestInterpolateSpeed_SinglePoint(t *testing.T) {
 
 func TestComputeEffectiveTemp_ReturnsMin(t *testing.T) {
 	t.Parallel()
-	assert.Equal(t, 30.0, computeEffectiveTemp(30, 50))
-	assert.Equal(t, 30.0, computeEffectiveTemp(50, 30))
-	assert.Equal(t, 45.0, computeEffectiveTemp(45, 45))
+	assert.InDelta(t, 30.0, computeEffectiveTemp(30, 50), 0.0001)
+	assert.InDelta(t, 30.0, computeEffectiveTemp(50, 30), 0.0001)
+	assert.InDelta(t, 45.0, computeEffectiveTemp(45, 45), 0.0001)
 }
 
 func TestComputeEffectiveTemp_ZeroValues(t *testing.T) {
 	t.Parallel()
-	assert.Equal(t, 0.0, computeEffectiveTemp(0, 50))
-	assert.Equal(t, 0.0, computeEffectiveTemp(50, 0))
-	assert.Equal(t, 0.0, computeEffectiveTemp(0, 0))
+	assert.InDelta(t, 0.0, computeEffectiveTemp(0, 50), 0.0001)
+	assert.InDelta(t, 0.0, computeEffectiveTemp(50, 0), 0.0001)
+	assert.InDelta(t, 0.0, computeEffectiveTemp(0, 0), 0.0001)
 }
 
 // Feature: go-rewrite, Property 8: Effective Temperature is Minimum
@@ -101,7 +101,7 @@ func TestComputeEffectiveTemp_Property8_IsMinimum(t *testing.T) {
 		result := computeEffectiveTemp(currentTemp, movingAvg)
 		expected := math.Min(movingAvg, currentTemp)
 
-		assert.Equal(t, expected, result,
+		assert.InDelta(t, expected, result, 0.0001,
 			"iteration %d: computeEffectiveTemp(%f, %f) should equal min(%f, %f) = %f, got %f",
 			i, currentTemp, movingAvg, movingAvg, currentTemp, expected, result)
 	}
@@ -153,17 +153,18 @@ func TestProperty9_LinearInterpolationCorrectness(t *testing.T) {
 		lowestTemp := curve[0].Temp
 		highestTemp := curve[len(curve)-1].Temp
 
-		if effectiveTemp <= lowestTemp {
+		switch {
+		case effectiveTemp <= lowestTemp:
 			// Below or at lowest → lowest speed.
 			assert.Equal(t, curve[0].Speed, result,
 				"iteration %d: temp %f <= lowest %f should give lowest speed %d, got %d",
 				i, effectiveTemp, lowestTemp, curve[0].Speed, result)
-		} else if effectiveTemp >= highestTemp {
+		case effectiveTemp >= highestTemp:
 			// Above or at highest → highest speed.
 			assert.Equal(t, curve[len(curve)-1].Speed, result,
 				"iteration %d: temp %f >= highest %f should give highest speed %d, got %d",
 				i, effectiveTemp, highestTemp, curve[len(curve)-1].Speed, result)
-		} else {
+		default:
 			// Between two points → linear interpolation truncated to int.
 			// Find the bracketing points.
 			var lo, hi config.SpeedPoint

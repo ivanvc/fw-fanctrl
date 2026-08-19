@@ -43,7 +43,7 @@ func validConfigJSON() string {
 func writeConfigFile(t *testing.T, dir, content string) string {
 	t.Helper()
 	path := filepath.Join(dir, "config.json")
-	err := os.WriteFile(path, []byte(content), 0644)
+	err := os.WriteFile(path, []byte(content), 0600)
 	if err != nil {
 		t.Fatalf("failed to write config file: %v", err)
 	}
@@ -465,7 +465,7 @@ func TestProperty_ConfigValidationRoundTrip(t *testing.T) {
 			"iteration %d: StrategyOnDischarging mismatch", i)
 		assert.Equal(t, cfg.Schema, loaded.Data.Schema,
 			"iteration %d: Schema mismatch", i)
-		assert.Equal(t, len(cfg.Strategies), len(loaded.Data.Strategies),
+		assert.Len(t, loaded.Data.Strategies, len(cfg.Strategies),
 			"iteration %d: strategy count mismatch", i)
 
 		for name, origStrat := range cfg.Strategies {
@@ -478,7 +478,7 @@ func TestProperty_ConfigValidationRoundTrip(t *testing.T) {
 				"iteration %d: strategy %q FanSpeedUpdateFrequency mismatch", i, name)
 			assert.Equal(t, origStrat.MovingAverageInterval, loadedStrat.MovingAverageInterval,
 				"iteration %d: strategy %q MovingAverageInterval mismatch", i, name)
-			require.Equal(t, len(origStrat.SpeedCurve), len(loadedStrat.SpeedCurve),
+			require.Len(t, loadedStrat.SpeedCurve, len(origStrat.SpeedCurve),
 				"iteration %d: strategy %q SpeedCurve length mismatch", i, name)
 			for j, origPt := range origStrat.SpeedCurve {
 				loadedPt := loadedStrat.SpeedCurve[j]
@@ -503,7 +503,7 @@ func generateValidConfigData(rng *rand.Rand) *ConfigData {
 		// Ensure uniqueness.
 		for _, existing := range strategyNames[:i] {
 			if name == existing {
-				name = name + randomAlphaChar(rng)
+				name += randomAlphaChar(rng)
 			}
 		}
 		strategyNames[i] = name
@@ -584,5 +584,5 @@ func randomStrategyKey(rng *rand.Rand) string {
 
 // randomAlphaChar returns a random lowercase letter.
 func randomAlphaChar(rng *rand.Rand) string {
-	return string(rune('a' + rng.Intn(26)))
+	return string(rune('a' + rng.Intn(26))) // #nosec G115 -- bounded to 'a'..'z', cannot overflow rune
 }

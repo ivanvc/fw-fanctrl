@@ -76,5 +76,5 @@ func writeDefault(path string) error {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return err
 	}
-	return os.WriteFile(path, resources.DefaultConfig, 0644)
+	return os.WriteFile(path, resources.DefaultConfig, 0600)
 }

@@ -35,7 +35,7 @@ func (c *FrameworkToolController) GetTemperature() (float64, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	out, err := exec.CommandContext(ctx, c.binaryPath(), "--thermal").Output()
+	out, err := exec.CommandContext(ctx, c.binaryPath(), "--thermal").Output() // #nosec G204 -- binaryPath is a fixed operator-configured value, not attacker input
 	if err != nil {
 		return 50, err
 	}
@@ -73,13 +73,13 @@ func ParseTemperature(output string) float64 {
 
 // SetSpeed executes `framework_tool --fansetduty <speed>` to set the fan duty cycle.
 func (c *FrameworkToolController) SetSpeed(speed int) error {
-	return exec.Command(c.binaryPath(), "--fansetduty", fmt.Sprintf("%d", speed)).Run()
+	return exec.Command(c.binaryPath(), "--fansetduty", fmt.Sprintf("%d", speed)).Run() // #nosec G204 -- binaryPath is a fixed operator-configured value, not attacker input
 }
 
 // IsOnAC executes `framework_tool --power` and checks if the output contains
 // "AC is: connected". Returns false (battery) on any failure.
 func (c *FrameworkToolController) IsOnAC() (bool, error) {
-	out, err := exec.Command(c.binaryPath(), "--power").Output()
+	out, err := exec.Command(c.binaryPath(), "--power").Output() // #nosec G204 -- binaryPath is a fixed operator-configured value, not attacker input
 	if err != nil {
 		return false, err
 	}
@@ -90,7 +90,7 @@ func (c *FrameworkToolController) IsOnAC() (bool, error) {
 // RestoreAutoFan executes `framework_tool --autofanctrl` to restore automatic
 // fan control managed by the EC.
 func (c *FrameworkToolController) RestoreAutoFan() error {
-	return exec.Command(c.binaryPath(), "--autofanctrl").Run()
+	return exec.Command(c.binaryPath(), "--autofanctrl").Run() // #nosec G204 -- binaryPath is a fixed operator-configured value, not attacker input
 }
 
 // binaryPath returns the configured binary path, defaulting to "framework_tool".

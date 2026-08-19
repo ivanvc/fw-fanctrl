@@ -414,7 +414,7 @@ func TestHandleCommand_ReloadInvalidConfig(t *testing.T) {
 	fc := New(hw, cfg, output.FormatNatural)
 
 	// Overwrite config with invalid JSON.
-	err = os.WriteFile(cfgPath, []byte("{invalid"), 0644)
+	err = os.WriteFile(cfgPath, []byte("{invalid"), 0600)
 	require.NoError(t, err)
 
 	result := fc.HandleCommand("reload", nil)
@@ -570,6 +570,6 @@ func writeTestConfig(t *testing.T, path string, data *config.ConfigData) {
 	t.Helper()
 	raw, err := json.MarshalIndent(data, "", "    ")
 	require.NoError(t, err)
-	err = os.WriteFile(path, raw, 0644)
+	err = os.WriteFile(path, raw, 0600)
 	require.NoError(t, err)
 }

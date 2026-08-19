@@ -88,17 +88,18 @@ func runDaemon(cmd *cobra.Command, args []string) error {
 	srv := socket.NewServer(socketPath, fc.HandleCommand, outputFormat)
 	if err := srv.Start(); err != nil {
 		fmt.Fprintf(os.Stderr, "%s\n", output.FormatResult(&output.ErrorResult{Reason: fmt.Sprintf("failed to start socket server: %s", err.Error())}, outputFormat))
-		hw.RestoreAutoFan()
+		_ = hw.RestoreAutoFan()
 		os.Exit(1)
 	}
-	defer srv.Stop()
+	// Every exit path below terminates via os.Exit, which skips deferred calls,
+	// so srv.Stop() is called explicitly on each path instead of via defer.
 
 	// Set up signal handler.
 	sigCh := make(chan os.Signal, 1)
 	signal.Notify(sigCh, syscall.SIGTERM, syscall.SIGINT)
 	go func() {
 		<-sigCh
-		hw.RestoreAutoFan()
+		_ = hw.RestoreAutoFan()
 		cancel()
 	}()
 
@@ -106,10 +107,12 @@ func runDaemon(cmd *cobra.Command, args []string) error {
 	silent := viper.GetBool("silent")
 	if err := fc.Run(ctx, silent); err != nil {
 		fmt.Fprintf(os.Stderr, "%s\n", output.FormatResult(&output.ErrorResult{Reason: err.Error()}, outputFormat))
-		hw.RestoreAutoFan()
+		_ = hw.RestoreAutoFan()
+		_ = srv.Stop()
 		os.Exit(1)
 	}
 
+	_ = srv.Stop()
 	os.Exit(0)
 	return nil // unreachable, but satisfies the RunE signature
 }

@@ -167,7 +167,7 @@ func TestProperty7_MovingAverageAllZeros(t *testing.T) {
 		interval := rng.Intn(100) + 1
 		got := buf.MovingAverage(interval)
 
-		require.Equal(t, float64(0), got,
+		require.InDelta(t, float64(0), got, 0.0001,
 			"iteration %d: all-zero buffer with %d entries and interval %d should return 0",
 			i, numEntries, interval)
 	}

@@ -61,21 +61,6 @@ func buildWireCommand(outputFmtStr, cmdName string, args []string) string {
 func TestQuoteArgRoundTripThroughSocket(t *testing.T) {
 	t.Parallel()
 
-	var gotCommand string
-	var gotArgs []string
-	handler := func(command string, args []string) output.Result {
-		gotCommand = command
-		gotArgs = args
-		return &output.StrategyChangeResult{StrategyName: "ok", IsDefault: false}
-	}
-
-	socketPath := filepath.Join(t.TempDir(), "test.sock")
-	server := socket.NewServer(socketPath, handler, output.FormatNatural)
-	require.NoError(t, server.Start())
-	t.Cleanup(func() { _ = server.Stop() })
-
-	client := socket.NewClient(socketPath)
-
 	tests := []struct {
 		name string
 		args []string
@@ -100,6 +85,22 @@ func TestQuoteArgRoundTripThroughSocket(t *testing.T) {
 
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			var gotCommand string
+			var gotArgs []string
+			handler := func(command string, args []string) output.Result {
+				gotCommand = command
+				gotArgs = args
+				return &output.StrategyChangeResult{StrategyName: "ok", IsDefault: false}
+			}
+
+			socketPath := filepath.Join(t.TempDir(), "test.sock")
+			server := socket.NewServer(socketPath, handler, output.FormatNatural)
+			require.NoError(t, server.Start())
+			t.Cleanup(func() { _ = server.Stop() })
+
+			client := socket.NewClient(socketPath)
 			command := buildWireCommand("NATURAL", "set_config", tc.args)
 
 			resp, err := client.Send(command)
