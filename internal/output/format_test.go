@@ -2,7 +2,6 @@ package output
 
 import (
 	"encoding/json"
-	"fmt"
 	"math/rand"
 	"testing"
 
@@ -19,7 +18,7 @@ func randomString(r *rand.Rand, maxLen int) string {
 	length := r.Intn(maxLen + 1)
 	chars := make([]byte, length)
 	for i := range chars {
-		chars[i] = byte(r.Intn(94) + 32) // printable ASCII
+		chars[i] = byte(r.Intn(94) + 32) // #nosec G115 -- bounded to printable ASCII (32-125), cannot overflow byte
 	}
 	return string(chars)
 }
@@ -118,10 +117,10 @@ func TestProperty10_JSONOutputFormatValidity(t *testing.T) {
 			switch result.(type) {
 			case *ErrorResult:
 				assert.Equal(t, "error", statusStr,
-					fmt.Sprintf("iteration %d: ErrorResult should have status 'error'", i))
+					"iteration %d: ErrorResult should have status 'error'", i)
 			default:
 				assert.Equal(t, "success", statusStr,
-					fmt.Sprintf("iteration %d: %T should have status 'success'", i, result))
+					"iteration %d: %T should have status 'success'", i, result)
 			}
 		}
 	}

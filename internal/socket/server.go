@@ -184,13 +184,14 @@ func shellTokenize(input string) ([]string, error) {
 				current = append(current, ch)
 			}
 		case inDouble:
-			if ch == '\\' && i+1 < len(input) {
+			switch {
+			case ch == '\\' && i+1 < len(input):
 				// Backslash escape inside double quotes.
 				i++
 				current = append(current, input[i])
-			} else if ch == '"' {
+			case ch == '"':
 				inDouble = false
-			} else {
+			default:
 				current = append(current, ch)
 			}
 		case ch == '\'':

@@ -86,8 +86,8 @@ func strategyKeyList(strategies map[string]StrategyDef) string {
 
 // formatValidationError produces a human-readable description of a validation error.
 func formatValidationError(err error) string {
-	validationErr, ok := err.(*jsonschema.ValidationError)
-	if !ok {
+	var validationErr *jsonschema.ValidationError
+	if !errors.As(err, &validationErr) {
 		return err.Error()
 	}
 

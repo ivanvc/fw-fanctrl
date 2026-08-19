@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 
@@ -86,7 +85,7 @@ func writeConfig(t *testing.T, path string, data *config.ConfigData) {
 	t.Helper()
 	raw, err := json.MarshalIndent(data, "", "    ")
 	require.NoError(t, err)
-	err = os.WriteFile(path, raw, 0644)
+	err = os.WriteFile(path, raw, 0600)
 	require.NoError(t, err)
 }
 
@@ -153,10 +152,10 @@ func TestIntegration_DaemonStartupAndShutdown(t *testing.T) {
 
 	// Cancel context (simulating SIGTERM) and verify clean return.
 	err := daemon.stop(t)
-	assert.NoError(t, err, "Run should return nil on clean shutdown")
+	require.NoError(t, err, "Run should return nil on clean shutdown")
 
 	// Verify the daemon was actually running (GetTemperature was called).
-	assert.Greater(t, hw.tempCallCount, 0, "GetTemperature should have been called at least once")
+	assert.Positive(t, hw.tempCallCount, "GetTemperature should have been called at least once")
 }
 
 // TestIntegration_SendCommandsViaSocket verifies that commands sent via a real
@@ -377,7 +376,7 @@ func TestIntegration_SetConfigViaSocket(t *testing.T) {
 	// Verify the config was persisted to disk.
 	raw, err := os.ReadFile(cfgPath)
 	require.NoError(t, err)
-	assert.True(t, strings.Contains(string(raw), "eco"), "persisted config should contain 'eco' strategy")
+	assert.Contains(t, string(raw), "eco", "persisted config should contain 'eco' strategy")
 
 	// Clean shutdown.
 	err = daemon.stop(t)

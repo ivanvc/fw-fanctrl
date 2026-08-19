@@ -136,7 +136,7 @@ func TestResolvePath_ErrorWhenNothingWritable(t *testing.T) {
 	t.Setenv("HOME", filepath.Join(roDir, "home"))
 
 	_, err := ResolvePath("")
-	assert.Error(t, err)
+	require.Error(t, err)
 	assert.Contains(t, err.Error(), "no writable configuration path found")
 
 	// Clean up: restore permissions so TempDir cleanup works.

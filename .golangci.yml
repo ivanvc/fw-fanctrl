@@ -1,12 +1,39 @@
+version: "2"
 linters:
   enable:
-    - testifylint
-    - tparallel
-    - paralleltest
-    - thelper
-    - govet
-    - staticcheck
-    - errcheck
-    - gosec
-    - gocritic
     - errorlint
+    - gocritic
+    - gosec
+    - paralleltest
+    - testifylint
+    - thelper
+    - tparallel
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      # Deterministic math/rand seeds and 0644 file permissions in test fixtures
+      # are intentional (reproducible property-based tests; throwaway temp files)
+      # and not a security concern, unlike the same patterns in production code.
+      - path: _test\.go
+        linters:
+          - gosec
+        text: "G404|G306"
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+formatters:
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

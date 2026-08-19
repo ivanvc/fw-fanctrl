@@ -151,11 +151,14 @@ func TestProperty3_StrategyResolutionWithoutOverride(t *testing.T) {
 	t.Parallel()
 
 	const iterations = 200
-	rng := rand.New(rand.NewSource(42))
 
 	for i := range iterations {
 		t.Run(fmt.Sprintf("iteration_%d", i), func(t *testing.T) {
 			t.Parallel()
+
+			// Each subtest runs in its own goroutine (t.Parallel above), so it needs
+			// its own *rand.Rand: math/rand.Rand is not safe for concurrent use.
+			rng := rand.New(rand.NewSource(int64(42 + i)))
 
 			// Generate a random number of strategies (1 to 5).
 			numStrategies := rng.Intn(5) + 1
@@ -217,11 +220,14 @@ func TestProperty4_StrategyOverrideSupersedes(t *testing.T) {
 	t.Parallel()
 
 	const iterations = 200
-	rng := rand.New(rand.NewSource(99))
 
 	for i := range iterations {
 		t.Run(fmt.Sprintf("iteration_%d", i), func(t *testing.T) {
 			t.Parallel()
+
+			// Each subtest runs in its own goroutine (t.Parallel above), so it needs
+			// its own *rand.Rand: math/rand.Rand is not safe for concurrent use.
+			rng := rand.New(rand.NewSource(int64(99 + i)))
 
 			// Generate a random number of strategies (1 to 5).
 			numStrategies := rng.Intn(5) + 1

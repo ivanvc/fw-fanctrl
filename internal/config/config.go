@@ -86,7 +86,7 @@ func (c *Configuration) Save() error {
 		return fmt.Errorf("marshaling configuration: %w", err)
 	}
 
-	if err := os.WriteFile(c.Path, raw, 0644); err != nil {
+	if err := os.WriteFile(c.Path, raw, 0600); err != nil {
 		return fmt.Errorf("writing configuration file: %w", err)
 	}
 
